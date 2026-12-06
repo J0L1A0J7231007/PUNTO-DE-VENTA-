@@ -1,0 +1,33 @@
+name: Compilar Punto de Venta
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias y PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pyinstaller
+
+      - name: Generar ejecutable (.exe)
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name "PuntoVenta" punto_venta.py
+
+      - name: Subir aplicacion generada
+        uses: actions/upload-artifact@v4
+        with:
+          name: PuntoVenta-Windows
+          path: dist/PuntoVenta.exe
